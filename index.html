@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Блэкджек</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .card { 
+            border: 1px solid black; 
+            padding: 10px; 
+            margin: 5px; 
+            display: inline-block;
+            min-width: 50px;
+            text-align: center;
+            background: white;
+        }
+        .hidden { background: #ccc; color: #ccc; }
+        button { padding: 10px 20px; margin: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Блэкджек (21)</h1>
+    
+    <div>
+        <h2>Дилер:</h2>
+        <div id="dealer-cards"></div>
+        <div id="dealer-score"></div>
+    </div>
+    
+    <div>
+        <h2>Игрок:</h2>
+        <div id="player-cards"></div>
+        <div id="player-score"></div>
+    </div>
+    
+    <div id="message" style="font-weight: bold; margin: 20px;"></div>
+    
+    <div>
+        <button onclick="startGame()">Начать игру</button>
+        <button onclick="hit()">Взять карту</button>
+        <button onclick="stand()">Хватит</button>
+    </div>
+
+    <script>
+        async function startGame() {
+            const res = await fetch('/start', {method: 'POST'});
+            const data = await res.json();
+            updateUI(data);
+        }
+        
+        async function hit() {
+            const res = await fetch('/hit', {method: 'POST'});
+            const data = await res.json();
+            updateUI(data);
+        }
+        
+        async function stand() {
+            const res = await fetch('/stand', {method: 'POST'});
+            const data = await res.json();
+            updateUI(data);
+        }
+        
+        function updateUI(data) {
+            // карты дилера
+            const dealerDiv = document.getElementById('dealer-cards');
+            dealerDiv.innerHTML = '';
+            data.dealer_cards.forEach(c => {
+                const card = document.createElement('span');
+                card.className = 'card';
+                card.textContent = c.Name;
+                dealerDiv.appendChild(card);
+            });
+            
+            // карты игрока
+            const playerDiv = document.getElementById('player-cards');
+            playerDiv.innerHTML = '';
+            data.player_cards.forEach(c => {
+                const card = document.createElement('span');
+                card.className = 'card';
+                card.textContent = c.Name;
+                playerDiv.appendChild(card);
+            });
+            
+            document.getElementById('dealer-score').textContent = 'Очки: ' + (data.dealer_score || '?');
+            document.getElementById('player-score').textContent = 'Очки: ' + data.player_score;
+            document.getElementById('message').textContent = data.message;
+        }
+        
+        // начать игру сразу при загрузке
+        startGame();
+    </script>
+</body>
+</html>
